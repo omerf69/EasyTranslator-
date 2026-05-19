@@ -1,0 +1,234 @@
+<Window x:Class="EasyTranslator.Views.PopupView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Çeviri" SizeToContent="Height" Width="380"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False"
+        Deactivated="Window_Deactivated"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <!-- Google buton stili -->
+        <Style x:Key="EngineTabGoogle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EngineTabDeepL" TargetType="Button" BasedOn="{StaticResource EngineTabGoogle}"/>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="RootBorder"
+                                     Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.22"/>
+                    <DoubleAnimation Storyboard.TargetName="SlideTransform"
+                                     Storyboard.TargetProperty="Y"
+                                     From="16" To="0" Duration="0:0:0.25">
+                        <DoubleAnimation.EasingFunction>
+                            <CubicEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <!-- Baloncuk gölgesi -->
+    <Border x:Name="RootBorder" CornerRadius="16" Background="White"
+            BorderBrush="#E8ECFF" BorderThickness="1.5" Opacity="0">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.16" Color="#4A5568"/>
+        </Border.Effect>
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="SlideTransform" Y="16"/>
+        </Border.RenderTransform>
+
+        <StackPanel>
+            <!-- ═══ ÜST GRADIENT HEADER ══════════════════════════ -->
+            <Border x:Name="HeaderBar" CornerRadius="16,16,0,0" Padding="14,10"
+                    MouseLeftButtonDown="HeaderBar_MouseLeftButtonDown" Cursor="SizeAll">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop x:Name="GradStop1" Color="#1A2980" Offset="0"/>
+                        <GradientStop x:Name="GradStop2" Color="#26D0CE" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Motor toggle (Google | DeepL | Gemini) -->
+                    <Border Grid.Column="0" Background="#22FFFFFF" CornerRadius="8"
+                            Padding="3" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- Google butonu -->
+                            <Button x:Name="BtnGoogle"
+                                    Style="{StaticResource EngineTabGoogle}"
+                                    Background="#FFFFFFFF" Foreground="#1A2980"
+                                    Padding="10,5" Click="BtnGoogle_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="G" FontSize="12" FontWeight="Black"
+                                               Foreground="#4285F4" VerticalAlignment="Center"/>
+                                    <TextBlock Text="oogle" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="#2D3748" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <!-- DeepL butonu -->
+                            <Button x:Name="BtnDeepL"
+                                    Style="{StaticResource EngineTabDeepL}"
+                                    Background="Transparent" Foreground="White"
+                                    Padding="10,5" Click="BtnDeepL_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🔵" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="DeepL" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <!-- Gemini butonu -->
+                            <Button x:Name="BtnGemini"
+                                    Style="{StaticResource EngineTabDeepL}"
+                                    Background="Transparent" Foreground="White"
+                                    Padding="10,5" Click="BtnGemini_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="✨" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Gemini" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="White" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Motor etiketi + Kapat -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="EngineBadge" Background="#33FFFFFF" CornerRadius="6" Padding="7,3" Margin="0,0,8,0">
+                            <TextBlock x:Name="TxtEngineBadge" Text="Google" FontSize="10"
+                                       FontWeight="SemiBold" Foreground="White" Opacity="0.9"/>
+                        </Border>
+                        <!-- Kapat butonu -->
+                        <Button Click="BtnClose_Click" Background="Transparent"
+                                BorderThickness="0" Cursor="Hand" Width="28" Height="28">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="cb" Background="{TemplateBinding Background}"
+                                            CornerRadius="6" Width="28" Height="28">
+                                        <TextBlock Text="✕" FontSize="12" Foreground="White"
+                                                   Opacity="0.8" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="cb" Property="Background" Value="#44FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ═══ İÇERİK ALANI ════════════════════════════════ -->
+            <StackPanel Margin="16,12,16,14">
+
+                <!-- Orijinal metin -->
+                <TextBlock Text="KOPYALANAN METİN" FontSize="9" FontWeight="SemiBold"
+                           Foreground="#A0AEC0" Margin="0,0,0,3"/>
+                <TextBlock x:Name="TxtOriginal"
+                           Foreground="#718096" FontSize="12" TextWrapping="Wrap"
+                           MaxHeight="36" Margin="0,0,0,10"/>
+
+                <!-- Çeviri yükleniyor indikatörü -->
+                <Border x:Name="LoadingBar" Height="3" CornerRadius="2" Margin="0,0,0,6"
+                        Visibility="Collapsed">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop x:Name="LoadGrad1" Color="#1A2980" Offset="0"/>
+                            <GradientStop x:Name="LoadGrad2" Color="#26D0CE" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="LoadingScale" ScaleX="0" CenterX="0"/>
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Ana Çeviri -->
+                <TextBlock Text="ANA ÇEVİRİ" FontSize="9" FontWeight="SemiBold"
+                           Foreground="#A0AEC0" Margin="0,0,0,3"/>
+                <TextBlock x:Name="TxtTranslated"
+                           Foreground="#2D3748" FontSize="18" FontWeight="Bold"
+                           TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                <!-- Diğer anlamlar (sadece varsa gösterilir) -->
+                <StackPanel x:Name="PnlDefinitions" Visibility="Collapsed">
+                    <Border Height="1" Background="#F0F4FF" Margin="0,0,0,10"/>
+                    <TextBlock Text="DİĞER ANLAMLAR" FontSize="9" FontWeight="SemiBold"
+                               Foreground="#A0AEC0" Margin="0,0,0,8"/>
+                    <StackPanel x:Name="PnlGroups"/>
+                </StackPanel>
+
+                <!-- Kelime Eşleştirmeleri (Gemini) -->
+                <StackPanel x:Name="PnlWordMapping" Visibility="Collapsed" Margin="0,5,0,10">
+                    <Border Height="1" Background="#F0F4FF" Margin="0,0,0,8"/>
+                    <TextBlock Text="KELİME EŞLEŞTİRMELERİ" FontSize="9" FontWeight="SemiBold"
+                               Foreground="#A0AEC0" Margin="0,0,0,8"/>
+                    <WrapPanel x:Name="WrapMappings" Orientation="Horizontal"/>
+                </StackPanel>
+
+
+
+                <!-- Butonlar -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button Content="⭐  Kaydet" Click="BtnSave_Click"
+                            Foreground="White" BorderThickness="0"
+                            Padding="14,8" Cursor="Hand" FontSize="13" FontWeight="SemiBold">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="b" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#1A2980" Offset="0"/>
+                                            <GradientStop Color="#26D0CE" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="b" Property="Effect">
+                                            <Setter.Value>
+                                                <DropShadowEffect Color="#1A2980" BlurRadius="12"
+                                                                  ShadowDepth="0" Opacity="0.5"/>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

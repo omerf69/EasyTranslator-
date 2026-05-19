@@ -1,0 +1,106 @@
+<Window x:Class="EasyTranslator.Views.SavedWordsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="EasyTranslator — Kayıtlı Kelimeler"
+        Height="520" Width="680"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E2430"
+        FontFamily="Segoe UI"
+        Icon="pack://application:,,,/EasyTranslator_Logo.ico">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Başlık -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+            <TextBlock Text="⭐" FontSize="24" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock Text="Kayıtlı Kelimeler" FontSize="22" FontWeight="Bold"
+                       Foreground="White" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Arama Kutusu -->
+        <Border Grid.Row="1" Background="#2C3347" CornerRadius="8" Padding="10,6" Margin="0,0,0,12">
+            <TextBox x:Name="TxtSearch" Background="Transparent" Foreground="White"
+                     BorderThickness="0" FontSize="14" CaretBrush="White"
+                     TextChanged="TxtSearch_TextChanged">
+                <TextBox.Resources>
+                    <Style TargetType="TextBox">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Background" Value="Transparent"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Resources>
+            </TextBox>
+        </Border>
+
+        <!-- Kelime Listesi -->
+        <ListView x:Name="LstWords" Grid.Row="2"
+                  Background="#252B3B" BorderThickness="0"
+                  Foreground="White" FontSize="14"
+                  SelectionMode="Single">
+            <ListView.Resources>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Padding" Value="10,8"/>
+                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    <Setter Property="BorderBrush" Value="#2C3347"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#2C3347"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#3D4F6E"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListView.Resources>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Orijinal Metin" Width="200"
+                                    DisplayMemberBinding="{Binding OriginalText}"/>
+                    <GridViewColumn Header="Çeviri" Width="220"
+                                    DisplayMemberBinding="{Binding TranslatedText}"/>
+                    <GridViewColumn Header="Tarih" Width="160"
+                                    DisplayMemberBinding="{Binding SaveDate}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- Alt Bar -->
+        <Grid Grid.Row="3" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="TxtCount" Grid.Column="0"
+                       Foreground="#7F8C8D" VerticalAlignment="Center" FontSize="12"/>
+
+            <Button x:Name="BtnDelete" Grid.Column="1" Content="🗑 Seçileni Sil"
+                    Click="BtnDelete_Click"
+                    Background="#C0392B" Foreground="White"
+                    Padding="14,7" BorderThickness="0" Cursor="Hand" Margin="0,0,10,0">
+                <Button.Resources>
+                    <Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style>
+                </Button.Resources>
+            </Button>
+
+            <Button x:Name="BtnClose" Grid.Column="2" Content="Kapat"
+                    Click="BtnClose_Click"
+                    Background="#34495E" Foreground="White"
+                    Padding="14,7" BorderThickness="0" Cursor="Hand">
+                <Button.Resources>
+                    <Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style>
+                </Button.Resources>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>
